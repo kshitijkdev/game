@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LEVEL TROLLERS</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="LEVEL TROLLERS game"></canvas>
+
+      <!-- Home / Title Overlay -->
+      <div id="titleOverlay" class="overlay visible">
+        <div class="title-screen">
+          <div class="brand-badge" aria-hidden="true">
+            <span class="horn-left"></span>
+            <span class="horn-right"></span>
+            <span class="badge-eye"></span>
+            <span class="badge-eye"></span>
+          </div>
+          <h1 class="main-title">LEVEL<br />TROLLERS</h1>
+
+          <div class="mode-bar" role="radiogroup" aria-label="Difficulty mode">
+            <button class="mode-btn active" data-mode="normal" type="button">NORMAL</button>
+            <button class="mode-btn" data-mode="medium" type="button">MEDIUM</button>
+            <button class="mode-btn" data-mode="hard" type="button">HARD</button>
+          </div>
+          <div id="modeSub" class="mode-sub">10 extreme stages · Expect the unexpected</div>
+
+          <div class="title-actions">
+            <button id="playBtn" class="flat-btn primary" type="button">PLAY</button>
+            <button id="levelsBtn" class="flat-btn secondary" type="button">LEVELS</button>
+          </div>
+        </div>
+
+        <!-- Compact subtle control hint tucked into the bottom-right corner -->
+        <div class="corner-hint" aria-hidden="true">
+          <kbd>A</kbd><kbd>D</kbd> Move &middot; <kbd>Space</kbd> Jump &middot; <kbd>R</kbd> Retry &middot; <kbd>Esc</kbd> Levels
+        </div>
+      </div>
+
+      <!-- 10-Door Level Select Overlay (per mode: NORMAL / MEDIUM / HARD) -->
+      <div id="hubOverlay" class="overlay">
+        <div class="hub-screen">
+          <div class="hub-top">
+            <div class="hub-left">
+              <button id="hubHomeBtn" class="flat-btn icon" type="button" title="Home" aria-label="Home">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 10.5L12 3l9 7.5"></path>
+                  <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+                </svg>
+              </button>
+              <h2 class="hub-title">LEVELS</h2>
+            </div>
+
+            <div class="hub-controls">
+              <div class="mode-bar small">
+                <button class="mode-btn active" data-mode="normal" type="button">NORMAL</button>
+                <button class="mode-btn" data-mode="medium" type="button">MEDIUM</button>
+                <button class="mode-btn" data-mode="hard" type="button">HARD</button>
+              </div>
+              <button id="hubCloseBtn" class="flat-btn icon" type="button" title="Close" aria-label="Close">✕</button>
+            </div>
+          </div>
+
+          <div id="doorGrid" class="door-grid"></div>
+
+          <div class="hub-bottom">
+            <button id="resetSaveBtn" class="link-btn" type="button">Reset progress</button>
+            <span id="hubProgressText" class="hub-progress">0 / 10 CLEARED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div id="victoryOverlay" class="overlay">
+        <div class="title-screen victory-screen">
+          <div class="crown-icon victory-crown">♛</div>
+          <div class="victory-badge">★ VICTORY ★</div>
+          <h1 class="main-title victory-h" id="victoryTitle">YOU FOUGHT<br />THE TROLL</h1>
+          <div id="victoryQuote" class="victory-quote">CROWN EARNED.</div>
+          <div class="victory-stats">
+            <div class="v-stat">
+              <span class="v-label">DEATHS</span>
+              <span class="v-val" id="statDeaths">0</span>
+            </div>
+            <div class="v-stat">
+              <span class="v-label">TIME</span>
+              <span class="v-val" id="statTime">00:00</span>
+            </div>
+          </div>
+          <div id="pbLine" class="pb-line"></div>
+          <div class="title-actions">
+            <button id="playAgainBtn" class="flat-btn primary" type="button">RETRY</button>
+            <button id="victoryLevelsBtn" class="flat-btn secondary" type="button">LEVELS</button>
+            <button id="victoryHomeBtn" class="flat-btn icon big-icon" type="button" title="Home" aria-label="Home">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5L12 3l9 7.5"></path>
+                <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Touch Controls -->
+      <div id="touchControls" aria-hidden="true">
+        <div class="touch-group">
+          <button class="touch-btn" data-key="left" type="button" aria-label="Move Left">&larr;</button>
+          <button class="touch-btn" data-key="right" type="button" aria-label="Move Right">&rarr;</button>
+        </div>
+        <div class="touch-group">
+          <button class="touch-btn touch-jump" data-key="jump" type="button" aria-label="Jump">&uarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
