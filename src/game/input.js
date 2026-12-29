@@ -3,12 +3,8 @@
 export class InputManager {
   constructor() {
     this.keys = new Set();
-    this.touch = { left: false, right: false, jump: false, pebble: false };
-    this._jumpQueued = false;
-    this._pebbleQueued = false;
-    this._restartQueued = false;
-    this._muteQueued = false;
-    this._menuQueued = false;
+    this.pointers = new Map();
+    this.reset();
 
     this._onKeyDown = (e) => {
       const code = e.code;
@@ -41,44 +37,70 @@ export class InputManager {
       this.keys.delete(e.code);
     };
 
-    this._onBlur = () => {
-      this.keys.clear();
-      this.touch = { left: false, right: false, jump: false, pebble: false };
-    };
-
     window.addEventListener('keydown', this._onKeyDown);
     window.addEventListener('keyup', this._onKeyUp);
-    window.addEventListener('blur', this._onBlur);
-
+    window.addEventListener('blur', () => this.reset());
+    window.addEventListener('pagehide', () => this.reset());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.reset();
+    });
+    window.screen.orientation?.addEventListener('change', () => this.reset());
     this._bindTouchButtons();
   }
 
+  reset() {
+    this.keys.clear();
+    for (const button of this.pointers.values()) button?.classList.remove('pressed');
+    this.pointers.clear();
+    this._jumpQueued = this._pebbleQueued = false;
+    this._restartQueued = this._muteQueued = this._menuQueued = false;
+  }
+
+  _setPointer(id, button) {
+    const previous = this.pointers.get(id);
+    if (previous === button) return;
+    this.pointers.delete(id);
+    if (previous && !this._held(previous.dataset.key)) previous.classList.remove('pressed');
+    if (button === undefined) return;
+
+    // Keep tracking a thumb crossing the gap between directional buttons.
+    this.pointers.set(id, button);
+    if (!button) return;
+    button.classList.add('pressed');
+    if (button.dataset.key === 'jump') this._jumpQueued = true;
+    if (button.dataset.key === 'pebble') this._pebbleQueued = true;
+  }
+
+  _held(key) {
+    for (const button of this.pointers.values()) {
+      if (button?.dataset.key === key) return true;
+    }
+    return false;
+  }
+
   _bindTouchButtons() {
-    const buttons = document.querySelectorAll('.touch-btn[data-key]');
-    buttons.forEach((btn) => {
-      const key = btn.dataset.key;
-      const press = (e) => {
-        e.preventDefault();
-        this.touch[key] = true;
-        if (key === 'jump') this._jumpQueued = true;
-        if (key === 'pebble') this._pebbleQueued = true;
-      };
-      const release = (e) => {
-        e.preventDefault();
-        this.touch[key] = false;
-      };
-      btn.addEventListener('touchstart', press, { passive: false });
-      btn.addEventListener('touchend', release, { passive: false });
-      btn.addEventListener('touchcancel', release, { passive: false });
-      btn.addEventListener('mousedown', press);
-      btn.addEventListener('mouseup', release);
-      btn.addEventListener('mouseleave', release);
-    });
+    for (const button of document.querySelectorAll('.touch-btn[data-key]')) {
+      button.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        this._setPointer(event.pointerId, button);
+      });
+      button.addEventListener('pointermove', (event) => {
+        if (!this.pointers.has(event.pointerId) || !button.matches('[data-key="left"], [data-key="right"]')) return;
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.touch-btn');
+        this._setPointer(event.pointerId, target?.parentElement === button.parentElement ? target : null);
+      });
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        button.addEventListener(type, (event) => this._setPointer(event.pointerId, undefined));
+      }
+      button.addEventListener('contextmenu', (event) => event.preventDefault());
+    }
   }
 
   getMoveAxis() {
-    const left = this.keys.has('KeyA') || this.keys.has('ArrowLeft') || this.touch.left;
-    const right = this.keys.has('KeyD') || this.keys.has('ArrowRight') || this.touch.right;
+    const left = this.keys.has('KeyA') || this.keys.has('ArrowLeft') || this._held('left');
+    const right = this.keys.has('KeyD') || this.keys.has('ArrowRight') || this._held('right');
     return (right ? 1 : 0) - (left ? 1 : 0);
   }
 
@@ -87,7 +109,7 @@ export class InputManager {
       this.keys.has('Space') ||
       this.keys.has('KeyW') ||
       this.keys.has('ArrowUp') ||
-      this.touch.jump
+      this._held('jump')
     );
   }
 

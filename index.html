@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>LEVEL TROLLERS</title>
   <link rel="stylesheet" href="./src/styles.css" />
 </head>
@@ -106,13 +106,24 @@
       </div>
 
       <!-- Touch Controls -->
-      <div id="touchControls" aria-hidden="true">
-        <div class="touch-group">
+      <div id="touchControls" role="group" aria-label="Game controls">
+        <div class="touch-group tools">
+          <button id="touchHome" type="button">Home</button>
+          <button id="touchLevels" type="button">Levels</button>
+        </div>
+        <div class="touch-group tools">
+          <button id="touchRetry" type="button">Retry</button>
+          <button id="touchMute" type="button">Mute</button>
+        </div>
+        <span id="touchLevel"></span>
+        <span id="touchDeaths"></span>
+        <div class="touch-group directions">
           <button class="touch-btn" data-key="left" type="button" aria-label="Move Left">&larr;</button>
           <button class="touch-btn" data-key="right" type="button" aria-label="Move Right">&rarr;</button>
         </div>
-        <div class="touch-group">
-          <button class="touch-btn touch-jump" data-key="jump" type="button" aria-label="Jump">&uarr;</button>
+        <div class="touch-group actions">
+          <button id="touchPebble" class="touch-btn" data-key="pebble" type="button">Pebble</button>
+          <button class="touch-btn touch-jump" data-key="jump" type="button" aria-label="Jump">Jump</button>
         </div>
       </div>
     </div>
