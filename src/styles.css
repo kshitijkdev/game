@@ -532,7 +532,15 @@ html, body {
     position: absolute;
     bottom: 12%;
   }
-  .actions, .tools:nth-child(2) { right: 0; }
+  #touchLevel, #touchDeaths {
+    position: absolute;
+    top: calc(6% + 62px);
+    width: 116px;
+    color: var(--accent-bg);
+    font: bold 14px var(--mono);
+    text-align: center;
+  }
+  #touchDeaths, .actions, .tools:nth-child(2) { right: 0; }
   .tools { top: 6%; bottom: auto; }
   #touchControls button {
     touch-action: none;
@@ -559,13 +567,14 @@ html, body {
     max-width: 104px;
   }
   #touchControls button:disabled { opacity: .45; }
-  #touchControls button:is(:active, .pressed) {
+  #touchControls button:not(.touch-btn):active, #touchControls .pressed {
     transform: translateY(3px);
     box-shadow: none;
     background: white;
     outline: 2px solid var(--accent-bg);
   }
 
+  button { -webkit-tap-highlight-color: transparent; }
   .corner-hint { display: none; }
   .overlay { overflow: auto; overscroll-behavior: contain; }
   .title-screen { margin: auto; gap: 12px; padding: 24px 6px 12px; }
@@ -595,18 +604,22 @@ html, body {
 }
 
 /* Stack the controls when side gutters would squeeze the level. */
-@container (aspect-ratio < 4/3) or (width < 520px) {
+@container (aspect-ratio < 3/2) or (width < 520px) {
   #gameCanvas {
-    width: min(100cqw, (100cqh - 130px) * 16 / 9);
-    margin-bottom: 24px;
+    width: min(100cqw, (100cqh - 176px) * 16 / 9);
+    margin-bottom: 36px;
   }
   .touch-group {
     width: min(47cqw, 184px);
-    bottom: max(8px, (100cqh - 56.25cqw - 194px) / 2);
+    bottom: max(8px, (100cqh - 56.25cqw - 224px) / 2);
   }
-  .tools { top: max(4px, (100cqh - 56.25cqw - 146px) / 2); bottom: auto; }
+  .tools { top: max(4px, (100cqh - 56.25cqw - 162px) / 2); bottom: auto; }
+  #touchLevel, #touchDeaths {
+    width: 47cqw;
+    top: calc(50% + min(28.125cqw, 50cqh - 88px) - 10px);
+  }
   #touchControls button { width: 45%; }
-  #touchControls .touch-btn { height: clamp(52px, 11cqh, 82px); }
+  #touchControls .touch-btn { height: clamp(52px, 9cqh, 68px); }
 }
 @container (width < 520px) {
   .hub-top { flex-wrap: wrap; position: relative; }

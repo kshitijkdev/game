@@ -37,6 +37,8 @@ const playAgainBtn = document.getElementById('playAgainBtn');
 const victoryLevelsBtn = document.getElementById('victoryLevelsBtn');
 const victoryHomeBtn = document.getElementById('victoryHomeBtn');
 
+const touchLevel = document.getElementById('touchLevel');
+const touchDeaths = document.getElementById('touchDeaths');
 const touchPebble = document.getElementById('touchPebble');
 const touchMute = document.getElementById('touchMute');
 const input = new InputManager();
@@ -150,6 +152,8 @@ function loadLevel(index, isRetry = false) {
   const list = currentLevels();
   levelIndex = Math.max(0, Math.min(list.length - 1, index));
   const lvl = list[levelIndex];
+  touchLevel.textContent = lvl.code;
+  touchDeaths.textContent = 'Deaths ' + deaths;
   player = createPlayer(lvl.spawn);
 
   solids = (lvl.solids || []).map((s) => ({ ...s }));
@@ -346,6 +350,7 @@ function killPlayer(category) {
   const pal = currentPalette();
   player.alive = false;
   deaths += 1;
+  touchDeaths.textContent = 'Deaths ' + deaths;
   levelDeaths[levelIndex] += 1;
 
   // Brief impact hitstop for punchy feel before respawn

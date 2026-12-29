@@ -30,3 +30,13 @@ All quote slots live cleanly in [troll.js](src/game/troll.js) (`QUOTES`, `CLEAR_
 npm install
 npm run dev
 ```
+
+## Touch controls
+
+Rotate to landscape for a larger view on most phones. Hold either arrow to move and slide between arrows to reverse direction. Use a second finger to hold Jump for a higher jump. In Normal mode, tap Pebble to probe ahead. It dims while recharging.
+
+Home, Levels, Retry and Mute are available during play. Closing Levels returns to the current run. Selecting a door starts the chosen stage.
+
+## Mobile smoke test
+
+After installing dependencies, run `npx playwright install chromium` once, then `npm run test:mobile`. To use an installed Edge browser instead, set `BROWSER_CHANNEL=msedge`. The test builds with relative paths, runs a local preview and checks touch layouts, multi-touch, menu navigation and desktop keyboard input.
