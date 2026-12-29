@@ -1,0 +1,57 @@
+name: Publish to itch.io
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # itch.io serves the player from a different subdirectory for each build.
+      - run: npm run build -- --base=./
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: itch-html
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: itch-html
+          path: dist
+      - name: Install verified Butler release
+        run: |
+          test -s dist/index.html
+          curl -fsSL --retry 3 https://github.com/itchio/butler/releases/download/v15.32.0/butler-linux-amd64.zip -o butler.zip
+          echo '5db7b053fc9b578b86ffaf3520a12b952eb95c9225171cc5720dfbc9fe4574b3  butler.zip' | sha256sum -c -
+          unzip -jq butler.zip
+          chmod +x butler
+      - name: Update Level Trollers
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          test -n "$BUTLER_API_KEY" || { echo "::error::Missing BUTLER_API_KEY"; exit 1; }
+          ./butler push dist neonblaster/level-trollers:html --userversion "${GITHUB_SHA:0:12}"
