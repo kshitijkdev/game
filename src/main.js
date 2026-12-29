@@ -281,6 +281,7 @@ function buildDoorGrid() {
 }
 
 function goHome() {
+  input.reset();
   audio.uiClick();
   hubOverlay.classList.remove('visible');
   victoryOverlay.classList.remove('visible');
@@ -289,6 +290,7 @@ function goHome() {
 }
 
 function startFromLevel(index = 0, fullRun = true) {
+  input.reset();
   audio.unlock();
   deaths = 0;
   elapsedTime = 0;
@@ -303,6 +305,7 @@ function startFromLevel(index = 0, fullRun = true) {
 }
 
 function openHub() {
+  input.reset();
   audio.uiClick();
   hubReturn = screenMode === 'title' ? 'title' : screenMode === 'victory' ? 'victory' : 'playing';
   titleOverlay.classList.remove('visible');
@@ -313,6 +316,7 @@ function openHub() {
 }
 
 function closeHub() {
+  input.reset();
   audio.uiClick();
   hubOverlay.classList.remove('visible');
   if (hubReturn === 'title') {
