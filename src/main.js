@@ -37,6 +37,8 @@ const playAgainBtn = document.getElementById('playAgainBtn');
 const victoryLevelsBtn = document.getElementById('victoryLevelsBtn');
 const victoryHomeBtn = document.getElementById('victoryHomeBtn');
 
+const touchPebble = document.getElementById('touchPebble');
+const touchMute = document.getElementById('touchMute');
 const input = new InputManager();
 const particles = new ParticleSystem();
 const troll = new TrollBanner();
@@ -73,6 +75,7 @@ let save = loadSave();
 // State
 let gameMode = 'normal';      // 'normal' | 'medium' | 'hard'
 let screenMode = 'title';     // 'title' | 'stages' | 'playing' | 'hitstop' | 'respawning' | 'clearing' | 'victory'
+let hubMode;
 let hubReturn = 'title';
 
 let levelIndex = 0;
@@ -250,6 +253,7 @@ function loadLevel(index, isRetry = false) {
 function setMode(next) {
   if (!CONFIG.MODES[next]) return;
   gameMode = next;
+  touchPebble.hidden = !CONFIG.MODES[next].allowPebble;
   modeBtns.forEach((b) => b.classList.toggle('active', b.dataset.mode === gameMode));
   modeSub.textContent = `10 stages · ${CONFIG.MODES[gameMode].desc}`;
   syncCssTheme();
@@ -307,6 +311,7 @@ function startFromLevel(index = 0, fullRun = true) {
 function openHub() {
   input.reset();
   audio.uiClick();
+  hubMode = gameMode;
   hubReturn = screenMode === 'title' ? 'title' : screenMode === 'victory' ? 'victory' : 'playing';
   titleOverlay.classList.remove('visible');
   victoryOverlay.classList.remove('visible');
@@ -319,6 +324,7 @@ function closeHub() {
   input.reset();
   audio.uiClick();
   hubOverlay.classList.remove('visible');
+  if (hubReturn !== 'title') setMode(hubMode);
   if (hubReturn === 'title') {
     titleOverlay.classList.add('visible');
     screenMode = 'title';
@@ -546,7 +552,7 @@ function update(dt) {
     if (shakeTime === 0) shakeStrength = 0;
   }
 
-  if (input.consumeMutePress()) audio.toggleMute();
+  if (input.consumeMutePress()) toggleMute();
 
   if (input.consumeMenuPress()) {
     if (screenMode === 'stages') closeHub();
@@ -557,8 +563,7 @@ function update(dt) {
   if (screenMode === 'title' || screenMode === 'stages' || screenMode === 'victory') return;
 
   if (input.consumeRestartPress() && (screenMode === 'playing' || screenMode === 'respawning' || screenMode === 'hitstop')) {
-    deaths += 1;
-    loadLevel(levelIndex, true);
+    retry();
     return;
   }
 
@@ -583,6 +588,7 @@ function update(dt) {
     stateTimer -= dt;
     if (stateTimer <= 0) {
       if (levelIndex === currentLevels().length - 1) {
+        input.reset();
         screenMode = 'victory';
         let isPB = false;
         if (isFullRun) {
@@ -1050,13 +1056,27 @@ canvas.addEventListener('click', (e) => {
     } else if (sx <= 62) {
       openHub();
     } else if (sx >= CONFIG.CANVAS_WIDTH - 34) {
-      audio.toggleMute();
+      toggleMute();
     } else if (sx >= CONFIG.CANVAS_WIDTH - 62) {
-      deaths += 1;
-      loadLevel(levelIndex, true);
+      retry();
     }
   }
 });
+
+function retry() {
+  if (!['playing', 'respawning', 'hitstop'].includes(screenMode)) return;
+  deaths += 1;
+  loadLevel(levelIndex, true);
+}
+
+function toggleMute() {
+  touchMute.textContent = audio.toggleMute() ? 'Unmute' : 'Mute';
+}
+
+document.getElementById('touchHome').addEventListener('click', goHome);
+document.getElementById('touchLevels').addEventListener('click', openHub);
+document.getElementById('touchRetry').addEventListener('click', retry);
+touchMute.addEventListener('click', toggleMute);
 
 // UI Wiring
 modeBtns.forEach((btn) => {
@@ -1102,6 +1122,8 @@ function loop(now) {
   const dt = Math.min(0.05, Math.max(0.001, rawDt));
 
   update(dt);
+  const cooling = pebbleCooldown > 0;
+  if (touchPebble.disabled !== cooling) touchPebble.disabled = cooling;
   draw();
   requestAnimationFrame(loop);
 }
